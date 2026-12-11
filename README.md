@@ -11,6 +11,10 @@
 
 Email content is never stored: messages are fetched fresh on each request, analyzed in memory, and discarded.
 
+![Demo: the inbox is scored and tagged by AI, emails are grouped by project and by who still needs a reply, and the assistant answers "What should I handle first today?" with cited sources](screenshots/demo.gif)
+
+<sub>Real recording of demo mode with a fictional sample inbox, analyzed live by Gemini. The wait while the model answers is trimmed.</sub>
+
 > **No Microsoft 365 account? Click "Try the demo"** on the sign-in screen to explore the full app on a fictional sample inbox, analyzed live by Gemini. See [Demo Mode](#-demo-mode).
 
 ---
