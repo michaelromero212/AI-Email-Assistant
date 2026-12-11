@@ -80,7 +80,7 @@ flowchart LR
 
 - **Frontend:** React 18, TypeScript, Vite, Tailwind CSS, MSAL (`@azure/msal-react`), DOMPurify
 - **Backend:** Python, FastAPI, httpx, Pydantic, Google Gen AI SDK
-- **Integrations:** Microsoft Graph API, Google Gemini (`gemini-2.5-flash` for enrichment, `gemini-2.5-pro` for chat; both configurable)
+- **Integrations:** Microsoft Graph API, Google Gemini (`gemini-3.8-flash` by default, configurable per feature)
 - **Quality:** pytest test suite and GitHub Actions CI
 
 ---
@@ -140,8 +140,8 @@ Open [http://localhost:5173](http://localhost:5173) and sign in.
 | Variable | Required | Default | Description |
 |---|---|---|---|
 | `GEMINI_API_KEY` | ✅ | | Google Gemini API key |
-| `GEMINI_ENRICH_MODEL` | | `gemini-2.5-flash` | Model for batch scoring and tagging |
-| `GEMINI_CHAT_MODEL` | | `gemini-2.5-pro` | Model for the AI Assistant |
+| `GEMINI_ENRICH_MODEL` | | `gemini-3.8-flash` | Model for batch scoring and tagging |
+| `GEMINI_CHAT_MODEL` | | `gemini-3.8-flash` | Model for the AI Assistant |
 | `ALLOWED_ORIGINS` | | `http://localhost:5173` | Comma-separated CORS origins |
 | `GRAPH_BASE_URL` | | `https://graph.microsoft.com/v1.0` | Use `https://graph.microsoft.us/v1.0` for GCC High |
 

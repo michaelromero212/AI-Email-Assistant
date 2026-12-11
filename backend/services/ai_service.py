@@ -13,8 +13,8 @@ from google.genai import types
 logger = logging.getLogger(__name__)
 
 # Model choices can be overridden in backend/.env without touching code.
-ENRICH_MODEL = os.getenv("GEMINI_ENRICH_MODEL", "gemini-2.5-flash")
-CHAT_MODEL = os.getenv("GEMINI_CHAT_MODEL", "gemini-2.5-pro")
+ENRICH_MODEL = os.getenv("GEMINI_ENRICH_MODEL", "gemini-3.8-flash")
+CHAT_MODEL = os.getenv("GEMINI_CHAT_MODEL", "gemini-3.8-flash")
 
 MAX_ENRICH_BODY_CHARS = 1500
 MAX_CHAT_BODY_CHARS = 2000
