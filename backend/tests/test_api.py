@@ -23,7 +23,7 @@ def test_endpoints_require_bearer_token(client):
 def test_enriched_merges_ai_output_and_reply_status(client, fake_graph, monkeypatch):
     async def fake_enrich(emails):
         return [
-            {**default_enrichment("a"), "priority_score": 9, "needs_reply": True, "contract_tags": ["TO-12"]},
+            {**default_enrichment("a"), "priority_score": 9, "needs_reply": True, "reference_tags": ["INV-100"]},
             {**default_enrichment("b"), "needs_reply": True},
         ]
 
@@ -35,11 +35,11 @@ def test_enriched_merges_ai_output_and_reply_status(client, fake_graph, monkeypa
     assert body["count"] == 2
     assert body["ai_warning"] is None
     a, b = body["emails"]
-    assert a["priority_score"] == 9 and a["contract_tags"] == ["TO-12"]
+    assert a["priority_score"] == 9 and a["reference_tags"] == ["INV-100"]
     assert a["needs_reply"] is True and a["already_replied"] is False
     # "b" is in a conversation the user already replied to
     assert b["already_replied"] is True and b["needs_reply"] is False
-    assert a["from_name"] == "Jane CO" and a["hours_since_received"] > 0
+    assert a["from_name"] == "Jane Client" and a["hours_since_received"] > 0
 
 
 def test_enriched_still_returns_emails_when_ai_is_down(client, fake_graph, monkeypatch):

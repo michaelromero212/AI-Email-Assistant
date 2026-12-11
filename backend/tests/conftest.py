@@ -13,7 +13,7 @@ def make_graph_email(email_id: str, subject: str = "Hello", conversation_id: str
         "subject": subject,
         "bodyPreview": "Preview text",
         "body": {"contentType": "html", "content": "<p>Body text</p>"},
-        "from": {"emailAddress": {"name": "Jane CO", "address": "jane@agency.gov"}},
+        "from": {"emailAddress": {"name": "Jane Client", "address": "jane@client.example"}},
         "receivedDateTime": "2026-01-01T12:00:00Z",
         "isRead": False,
         "importance": "normal",
@@ -34,7 +34,7 @@ def client():
 def fake_graph(monkeypatch):
     """Replace Graph calls with canned inbox / sent items."""
     state = {
-        "inbox": [make_graph_email("a", "Contract mod TO-12", "conv-a"), make_graph_email("b", "Lunch?", "conv-b")],
+        "inbox": [make_graph_email("a", "Invoice INV-100 overdue", "conv-a"), make_graph_email("b", "Lunch?", "conv-b")],
         "sent": [{"id": "s1", "conversationId": "conv-b"}],
     }
 

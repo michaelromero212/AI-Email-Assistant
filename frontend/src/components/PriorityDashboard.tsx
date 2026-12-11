@@ -162,7 +162,7 @@ export const PriorityDashboard = ({
 
                   {/* Tags row */}
                   <div className="flex flex-wrap gap-1">
-                    {email.contract_tags.map((tag) => (
+                    {email.reference_tags.map((tag) => (
                       <span
                         key={tag}
                         className="text-xs bg-indigo-100 text-indigo-700 px-1.5 py-0.5 rounded font-mono font-medium"

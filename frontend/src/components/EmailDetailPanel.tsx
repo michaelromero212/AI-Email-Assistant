@@ -111,7 +111,7 @@ export const EmailDetailPanel = ({ email, onClose }: Props) => {
               ✓ Replied
             </span>
           )}
-          {email.contract_tags.map((tag) => (
+          {email.reference_tags.map((tag) => (
             <span key={tag} className="text-xs bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded font-mono font-medium">
               {tag}
             </span>
@@ -138,7 +138,7 @@ export const EmailDetailPanel = ({ email, onClose }: Props) => {
       <div className="flex-1 overflow-y-auto p-4">
         {email.body_content ? (
           <div
-            className="text-sm text-slate-700 leading-relaxed max-w-none break-words [&_img]:max-w-full [&_img]:h-auto [&_a]:text-blue-600 [&_a]:underline"
+            className="text-sm text-slate-700 leading-relaxed max-w-none break-words [&_p]:mb-3 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:mb-3 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:mb-3 [&_li]:mb-1 [&_img]:max-w-full [&_img]:h-auto [&_a]:text-blue-600 [&_a]:underline [&_code]:bg-slate-100 [&_code]:px-1 [&_code]:rounded"
             dangerouslySetInnerHTML={{ __html: sanitizeEmailHtml(email.body_content) }}
           />
         ) : (

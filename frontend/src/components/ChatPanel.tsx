@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { apiFetch, GetToken } from "../lib/api";
+import { apiFetch, ApiSession } from "../lib/api";
 
 interface EmailMeta {
   id: string;
@@ -33,7 +33,7 @@ interface Message {
 const SUGGESTED_QUERIES = [
   "Summarize my most important emails",
   "What action items do I have?",
-  "Any emails from government stakeholders?",
+  "Is anything urgent from clients?",
   "What deadlines are coming up?",
   "Who needs a response from me?",
 ];
@@ -139,17 +139,19 @@ const AssistantMessage = ({
 };
 
 interface Props {
-  getToken: GetToken;
+  session: ApiSession;
 }
 
-export const ChatPanel = ({ getToken }: Props) => {
+export const ChatPanel = ({ session }: Props) => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
-  const bottomRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    // Scroll only the message list (scrollIntoView would also scroll the page)
+    const el = scrollRef.current;
+    el?.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
   }, [messages, loading]);
 
   const sendQuery = async (queryText?: string) => {
@@ -165,7 +167,7 @@ export const ChatPanel = ({ getToken }: Props) => {
         response: AIResponse;
         email_map: Record<string, EmailMeta>;
         emails_analyzed: number;
-      }>("/api/ai/query", getToken, {
+      }>("/ai/query", session, {
         method: "POST",
         body: JSON.stringify({ query: text, top: 20 }),
       });
@@ -196,7 +198,7 @@ export const ChatPanel = ({ getToken }: Props) => {
   return (
     <div className="flex flex-col h-full">
       {/* Message history */}
-      <div className="flex-1 overflow-y-auto space-y-3 pb-2">
+      <div ref={scrollRef} className="flex-1 overflow-y-auto space-y-3 pb-2">
         {messages.length === 0 && (
           <div className="flex flex-col items-center justify-center h-full text-center px-4">
             <div className="text-4xl mb-3">💬</div>
@@ -251,7 +253,6 @@ export const ChatPanel = ({ getToken }: Props) => {
             </span>
           </div>
         )}
-        <div ref={bottomRef} />
       </div>
 
       {/* Input row */}

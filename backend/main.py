@@ -9,17 +9,17 @@ from fastapi.responses import JSONResponse
 
 load_dotenv()
 
-from routes import ai, emails  # noqa: E402  (routes read env at import time)
+from routes import ai, demo, emails  # noqa: E402  (routes read env at import time)
 from services.ai_service import AIServiceError  # noqa: E402
 
 logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO"))
 
 APP_NAME = "AI-Email-Assistant"
-APP_VERSION = "1.1.0"
+APP_VERSION = "1.2.0"
 
 app = FastAPI(
     title=f"{APP_NAME} API",
-    description="AI-powered email triage for government contractors",
+    description="AI-powered email triage for Microsoft 365 / Outlook",
     version=APP_VERSION,
 )
 
@@ -39,6 +39,11 @@ app.add_middleware(
 
 app.include_router(emails.router, prefix="/api/emails", tags=["emails"])
 app.include_router(ai.router, prefix="/api/ai", tags=["ai"])
+
+# Demo mode: sample inbox, no sign-in. Turn off for internet-facing deployments.
+DEMO_ENABLED = os.getenv("ENABLE_DEMO", "true").strip().lower() in ("1", "true", "yes")
+if DEMO_ENABLED:
+    app.include_router(demo.router, prefix="/api/demo", tags=["demo"])
 
 
 @app.exception_handler(httpx.HTTPStatusError)
@@ -75,4 +80,5 @@ def health():
         "service": APP_NAME,
         "version": APP_VERSION,
         "ai_configured": bool(os.getenv("GEMINI_API_KEY")),
+        "demo_enabled": DEMO_ENABLED,
     }

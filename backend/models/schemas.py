@@ -21,11 +21,11 @@ class EnrichedEmail(BaseModel):
     # Enrichment fields
     priority_score: Optional[int] = None         # 1–10
     priority_reason: Optional[str] = None
-    contract_tags: List[str] = []
+    reference_tags: List[str] = []
     project_tags: List[str] = []
     needs_reply: bool = False
     reply_urgency: str = "low"                   # low | medium | high | critical
-    sender_role: Optional[str] = None            # e.g. "Contracting Officer"
+    sender_role: Optional[str] = None            # e.g. "Client", "Manager"
     detected_deadline: Optional[str] = None      # ISO date string if found
 
 
@@ -33,7 +33,7 @@ class EnrichmentResult(BaseModel):
     id: str
     priority_score: int
     priority_reason: str
-    contract_tags: List[str]
+    reference_tags: List[str]
     project_tags: List[str]
     needs_reply: bool
     reply_urgency: str

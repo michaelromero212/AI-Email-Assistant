@@ -30,7 +30,7 @@ def test_normalize_enrichment_clamps_and_cleans():
         "id": "x",
         "priority_score": "14",
         "reply_urgency": "URGENT!!",
-        "contract_tags": ["TO-12", "", None, 7],
+        "reference_tags": ["INV-100", "", None, 7],
         "project_tags": "not-a-list",
         "needs_reply": "yes",
         "sender_role": "",
@@ -38,7 +38,7 @@ def test_normalize_enrichment_clamps_and_cleans():
     })
     assert result["priority_score"] == 10
     assert result["reply_urgency"] == "low"
-    assert result["contract_tags"] == ["TO-12", "None", "7"]
+    assert result["reference_tags"] == ["INV-100", "None", "7"]
     assert result["project_tags"] == []
     assert result["needs_reply"] is False
     assert result["sender_role"] == "Unknown"
@@ -49,10 +49,10 @@ def test_normalize_enrichment_keeps_valid_values():
     result = normalize_enrichment({
         "id": "x",
         "priority_score": 8,
-        "priority_reason": "From CO",
+        "priority_reason": "From client",
         "reply_urgency": "High",
         "needs_reply": True,
-        "sender_role": "Contracting Officer",
+        "sender_role": "Client",
         "detected_deadline": "2026-03-15",
     })
     assert result["priority_score"] == 8

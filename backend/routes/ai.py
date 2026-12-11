@@ -1,3 +1,5 @@
+from typing import List
+
 from fastapi import APIRouter, Depends
 
 from models.schemas import AIQueryRequest
@@ -10,15 +12,10 @@ router = APIRouter()
 CITATION_FIELDS = ("id", "subject", "from_name", "from_address", "received_datetime", "body_preview")
 
 
-@router.post("/query")
-async def ai_query(body: AIQueryRequest, token: str = Depends(bearer_token)):
-    graph = GraphService(token)
+async def answer_query(emails: List[dict], query: str) -> dict:
+    """Ask the AI about these emails and attach a lookup map for rendering citations."""
+    response = await query_emails(emails, query)
 
-    # Fetch fresh emails — never persisted
-    emails = await graph.get_emails(top=body.top)
-    response = await query_emails(emails, body.query)
-
-    # Lookup map so the UI can render citations
     email_map = {}
     for email in emails:
         flat = flatten_email(email)
@@ -29,3 +26,10 @@ async def ai_query(body: AIQueryRequest, token: str = Depends(bearer_token)):
         "email_map": email_map,
         "emails_analyzed": len(emails),
     }
+
+
+@router.post("/query")
+async def ai_query(body: AIQueryRequest, token: str = Depends(bearer_token)):
+    # Fetch fresh emails — never persisted
+    emails = await GraphService(token).get_emails(top=body.top)
+    return await answer_query(emails, body.query)

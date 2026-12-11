@@ -1,47 +1,72 @@
-import { useState, useEffect } from "react";
-import { MsalProvider, useIsAuthenticated } from "@azure/msal-react";
+import { useState, useEffect, useMemo } from "react";
+import { MsalProvider } from "@azure/msal-react";
 import { PublicClientApplication } from "@azure/msal-browser";
 import { msalConfig } from "./lib/msalConfig";
 import { useAuth } from "./hooks/useAuth";
-import { useEnrichedEmails, EnrichedEmail } from "./hooks/useEnrichedEmails";
+import { useEnrichedEmails } from "./hooks/useEnrichedEmails";
+import { ApiSession } from "./lib/api";
 import { PriorityDashboard } from "./components/PriorityDashboard";
-import { ContractTagView } from "./components/ContractTagView";
+import { TagView } from "./components/TagView";
 import { ReplyQueue } from "./components/ReplyQueue";
 import { ChatPanel } from "./components/ChatPanel";
 import { EmailDetailPanel } from "./components/EmailDetailPanel";
 
 const msalInstance = new PublicClientApplication(msalConfig);
 
-type Tab = "priority" | "contracts" | "replies" | "chat";
+type Tab = "priority" | "tags" | "replies" | "chat";
 
 const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: "priority", label: "Priority Inbox", icon: "📊" },
-  { id: "contracts", label: "Contracts & Projects", icon: "🏷️" },
+  { id: "tags", label: "Projects & References", icon: "🏷️" },
   { id: "replies", label: "Reply Queue", icon: "↩" },
   { id: "chat", label: "AI Assistant", icon: "💬" },
 ];
 
+// Matches the fictional user in backend/demo/sample_inbox.json
+const DEMO_USER = { name: "Alex Morgan", username: "alex.morgan@brightline.example" };
+const DEMO_FLAG = "ai-email-assistant:demo";
+
 const MainApp = () => {
   const { user, getToken, login, logout, loading: authLoading, authError, isAuthenticated } = useAuth();
+  const [demo, setDemo] = useState(() => sessionStorage.getItem(DEMO_FLAG) === "1");
+  const session = useMemo<ApiSession>(() => ({ demo, getToken }), [demo, getToken]);
   const { emails, loading: emailsLoading, error, aiWarning, enrichedAt, fetchEnrichedEmails } =
-    useEnrichedEmails(getToken);
+    useEnrichedEmails(session);
   const [activeTab, setActiveTab] = useState<Tab>("priority");
   const [selectedEmailId, setSelectedEmailId] = useState<string | null>(null);
 
   const currentEmail = emails.find((e) => e.id === selectedEmailId) || null;
 
-  // Auto-fetch enriched emails once authenticated
+  const inApp = demo || isAuthenticated;
+  const displayUser = demo ? DEMO_USER : user;
+
+  const startDemo = () => {
+    sessionStorage.setItem(DEMO_FLAG, "1");
+    setDemo(true);
+  };
+
+  const signOut = () => {
+    if (demo) {
+      sessionStorage.removeItem(DEMO_FLAG);
+      setDemo(false);
+      setSelectedEmailId(null);
+    } else {
+      logout();
+    }
+  };
+
+  // Auto-fetch enriched emails once signed in (or in demo mode)
   useEffect(() => {
-    if (isAuthenticated) {
+    if (inApp) {
       fetchEnrichedEmails(20);
     }
-  }, [isAuthenticated]);
+  }, [inApp, demo]);
 
   // Counts for tab badges
   const replyCount = emails.filter((e) => e.needs_reply && !e.already_replied).length;
   const criticalCount = emails.filter((e) => e.priority_score >= 9).length;
 
-  if (!isAuthenticated) {
+  if (!inApp) {
     return (
       <div className="min-h-screen bg-slate-900 flex items-center justify-center">
         <div className="bg-white rounded-2xl shadow-2xl p-10 max-w-md w-full mx-4 text-center">
@@ -54,7 +79,7 @@ const MainApp = () => {
             AI-Email-Assistant
           </h1>
           <p className="text-slate-500 text-sm mb-6">
-            AI-powered email analysis for government contractors
+            Your inbox, prioritized and summarized by AI
           </p>
 
           <div className="space-y-3 text-left bg-slate-50 rounded-xl p-4 mb-6 text-xs text-slate-600">
@@ -67,8 +92,8 @@ const MainApp = () => {
               <span>No email data is stored or retained</span>
             </div>
             <div className="flex items-center gap-2">
-              <span>🏛️</span>
-              <span>Designed for government contractor workflows</span>
+              <span>✨</span>
+              <span>Scores, tags, and summarizes every email with Gemini</span>
             </div>
           </div>
 
@@ -92,6 +117,16 @@ const MainApp = () => {
             )}
           </button>
 
+          <button
+            onClick={startDemo}
+            className="w-full mt-3 border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold py-3 px-6 rounded-xl transition-colors"
+          >
+            Try the demo
+          </button>
+          <p className="mt-2 text-xs text-slate-400">
+            Explore with a sample inbox. No sign-in needed.
+          </p>
+
           {authError && (
             <p className="mt-4 text-xs text-red-600">{authError}</p>
           )}
@@ -101,7 +136,7 @@ const MainApp = () => {
   }
 
   return (
-    <div className="min-h-screen bg-slate-100 flex flex-col">
+    <div className="h-screen bg-slate-100 flex flex-col overflow-hidden">
       {/* Top navbar */}
       <header className="bg-slate-900 text-white px-6 py-3 flex items-center justify-between shadow-lg">
         <div className="flex items-center gap-3">
@@ -110,6 +145,11 @@ const MainApp = () => {
           </div>
           <div>
             <span className="font-bold text-sm tracking-tight">AI-Email-Assistant</span>
+            {demo && (
+              <span className="ml-2 text-[10px] font-semibold uppercase tracking-wider bg-amber-400 text-slate-900 rounded px-1.5 py-0.5">
+                Demo
+              </span>
+            )}
             {enrichedAt && (
               <span className="ml-2 text-xs text-slate-400">
                 · Updated {new Date(enrichedAt).toLocaleTimeString()}
@@ -134,16 +174,16 @@ const MainApp = () => {
 
           <div className="flex items-center gap-2 bg-slate-800 rounded-lg px-3 py-1.5">
             <div className="w-6 h-6 rounded-full bg-blue-600 flex items-center justify-center text-xs font-bold">
-              {user?.name?.charAt(0) ?? "U"}
+              {displayUser?.name?.charAt(0) ?? "U"}
             </div>
-            <span className="text-xs text-slate-300">{user?.username}</span>
+            <span className="text-xs text-slate-300">{displayUser?.username}</span>
           </div>
 
           <button
-            onClick={logout}
+            onClick={signOut}
             className="text-xs text-slate-400 hover:text-white transition-colors"
           >
-            Sign out
+            {demo ? "Exit demo" : "Sign out"}
           </button>
         </div>
       </header>
@@ -161,9 +201,9 @@ const MainApp = () => {
       )}
 
       {/* Main layout */}
-      <div className="flex-1 flex overflow-hidden" style={{ height: "calc(100vh - 57px)" }}>
+      <div className="flex-1 flex overflow-hidden min-h-0">
         {/* Sidebar tabs */}
-        <aside className="w-52 bg-white border-r border-slate-200 flex flex-col py-3 px-2 flex-shrink-0">
+        <aside className="w-60 bg-white border-r border-slate-200 flex flex-col py-3 px-2 flex-shrink-0">
           {TABS.map((tab) => {
             const isActive = activeTab === tab.id;
             const badge =
@@ -244,8 +284,8 @@ const MainApp = () => {
                       selectedEmailId={selectedEmailId}
                     />
                   )}
-                  {activeTab === "contracts" && (
-                    <ContractTagView
+                  {activeTab === "tags" && (
+                    <TagView
                       emails={emails}
                       onSelectEmail={(e) => setSelectedEmailId(e.id)}
                     />
@@ -257,7 +297,7 @@ const MainApp = () => {
                     />
                   )}
                   {activeTab === "chat" && (
-                    <ChatPanel getToken={getToken} />
+                    <ChatPanel session={session} />
                   )}
                 </>
               )}

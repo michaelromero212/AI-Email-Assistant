@@ -1,6 +1,6 @@
 import { Configuration, PopupRequest } from "@azure/msal-browser";
 
-// Commercial M365 by default. GCC High: set VITE_AZURE_AUTHORITY_HOST=https://login.microsoftonline.us
+// Global Azure by default. Microsoft national clouds use a different host, e.g. https://login.microsoftonline.us
 const AUTHORITY_HOST = (
   import.meta.env.VITE_AZURE_AUTHORITY_HOST || "https://login.microsoftonline.com"
 ).replace(/\/$/, "");

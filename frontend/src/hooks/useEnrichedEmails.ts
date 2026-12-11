@@ -1,5 +1,5 @@
 import { useState, useCallback } from "react";
-import { apiFetch, GetToken } from "../lib/api";
+import { apiFetch, ApiSession } from "../lib/api";
 
 export interface EnrichedEmail {
   id: string;
@@ -16,7 +16,7 @@ export interface EnrichedEmail {
   // Enrichment
   priority_score: number;
   priority_reason: string;
-  contract_tags: string[];
+  reference_tags: string[];
   project_tags: string[];
   needs_reply: boolean;
   already_replied: boolean;
@@ -33,7 +33,7 @@ interface EnrichedResponse {
   ai_warning: string | null;
 }
 
-export const useEnrichedEmails = (getToken: GetToken) => {
+export const useEnrichedEmails = (session: ApiSession) => {
   const [emails, setEmails] = useState<EnrichedEmail[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -45,7 +45,7 @@ export const useEnrichedEmails = (getToken: GetToken) => {
       setLoading(true);
       setError(null);
       try {
-        const data = await apiFetch<EnrichedResponse>(`/api/emails/enriched?top=${top}`, getToken);
+        const data = await apiFetch<EnrichedResponse>(`/emails/enriched?top=${top}`, session);
         setEmails(data.emails);
         setEnrichedAt(data.enriched_at);
         setAiWarning(data.ai_warning ?? null);
@@ -55,7 +55,7 @@ export const useEnrichedEmails = (getToken: GetToken) => {
         setLoading(false);
       }
     },
-    [getToken]
+    [session]
   );
 
   return { emails, loading, error, aiWarning, enrichedAt, fetchEnrichedEmails };

@@ -4,7 +4,7 @@ from typing import List, Optional
 import httpx
 
 # Standard M365 Commercial by default.
-# GCC High tenants: set GRAPH_BASE_URL=https://graph.microsoft.us/v1.0 in backend/.env
+# Microsoft national clouds (e.g. US Gov): set GRAPH_BASE_URL in backend/.env
 GRAPH_BASE = os.getenv("GRAPH_BASE_URL", "https://graph.microsoft.com/v1.0").rstrip("/")
 
 EMAIL_SELECT_FIELDS = (

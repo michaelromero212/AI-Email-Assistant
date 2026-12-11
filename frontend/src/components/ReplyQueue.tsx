@@ -208,7 +208,7 @@ export const ReplyQueue = ({
                       <span className="text-xs text-slate-400">
                         ⏱ Waiting {formatHours(email.hours_since_received)}
                       </span>
-                      {email.contract_tags.map((tag) => (
+                      {email.reference_tags.map((tag) => (
                         <span
                           key={tag}
                           className="text-xs bg-indigo-100 text-indigo-700 px-1.5 py-0.5 rounded font-mono"

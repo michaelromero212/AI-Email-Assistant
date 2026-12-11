@@ -7,39 +7,41 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
 ![Gemini](https://img.shields.io/badge/Google_Gemini-8E75B2?logo=googlegemini&logoColor=white)
 
-**AI-Email-Assistant** is an AI-powered email triage tool for government contractors. It connects to your Microsoft 365 / Outlook inbox through the Microsoft Graph API, then uses Google Gemini to score every email by priority, detect contract and task-order references, flag what still needs a reply, and answer questions about your inbox with cited sources.
+**AI-Email-Assistant** is an AI-powered email assistant for Microsoft 365 / Outlook. It connects to your inbox through the Microsoft Graph API, then uses Google Gemini to score every email by priority, pull out projects, invoice and ticket numbers, and deadlines, flag what still needs a reply, and answer questions about your inbox with cited sources.
 
 Email content is never stored: messages are fetched fresh on each request, analyzed in memory, and discarded.
+
+> **No Microsoft 365 account? Click "Try the demo"** on the sign-in screen to explore the full app on a fictional sample inbox, analyzed live by Gemini. See [Demo Mode](#-demo-mode).
 
 ---
 
 ## 📸 Gallery
 
+*All screenshots show demo mode with a fictional sample inbox.*
+
 ### Email Detail Panel
-*Full email view with AI-generated priority, tags, deadlines, and reply status.*
+*Full email view with AI-generated priority, reason, reference tags, deadline, and reply status.*
 <img src="screenshots/email-detail.jpg" width="100%" />
 
 ### Login Screen
-*Secure Microsoft 365 OAuth sign-in.*
+*Sign in with Microsoft 365, or try the demo with no account needed.*
 <img src="screenshots/login.jpg" width="100%" />
 
-### Priority Dashboard
-*Every email scored 1–10 and sorted by urgency.*
+### Priority Inbox
+*Every email scored 1–10 with a one-line reason, grouped from critical to low.*
 <img src="screenshots/priority-inbox.jpg" width="100%" />
 
-### Contract Tags View
-*Auto-detected contract numbers (TO-12, GS-35F) and project tags.*
-<img src="screenshots/contracts-and-projects.jpg" width="100%" />
+### Projects & References
+*Emails grouped by detected projects, plus invoice, ticket, and order numbers.*
+<img src="screenshots/projects-and-references.jpg" width="100%" />
 
 ### Reply Queue
-*Emails still waiting on a response, ranked by urgency and sender role.*
+*Emails still waiting on your response, ranked by urgency, with overdue items flagged.*
 <img src="screenshots/reply-queue.jpg" width="100%" />
 
-### AI Assistant Chat
-*Freeform Q&A over your inbox with cited sources.*
+### AI Assistant
+*Ask anything about your inbox. Every insight cites the email it came from.*
 <img src="screenshots/ai-assistant.jpg" width="100%" />
-
-*(More views are in the [`screenshots/`](screenshots) directory.)*
 
 ---
 
@@ -48,12 +50,12 @@ Email content is never stored: messages are fetched fresh on each request, analy
 | | |
 |---|---|
 | **📊 Priority Inbox** | AI scores every email 1–10 with a one-line reason, then groups them into critical / high / medium / low |
-| **🏷️ Contracts & Projects** | Detects contract numbers, task orders, and CLIN/CDRL/PWS references (TO-12, GS-35F-0001, N00014-24-C-1234…) and named projects |
+| **🏷️ Projects & References** | Groups emails by named project, and extracts identifiers you'd search for later: invoices, POs, support tickets, agreements, release versions |
 | **↩ Reply Queue** | Surfaces emails that still need a response. Conversations you've already replied to are cleared automatically by checking Sent Items |
-| **👤 Sender Roles** | Recognizes Contracting Officers, CORs, PMs, TPOCs, and other stakeholders to weight urgency |
+| **👤 Sender Roles** | Infers who's writing (client, manager, executive, teammate, vendor…) to weight urgency |
 | **📅 Deadline Detection** | Pulls due dates out of email text, including relative ones like "by Friday" |
 | **💬 AI Assistant** | Ask anything ("What deadlines are coming up?") and get a structured answer where every insight cites its source email |
-| **🏛️ GCC High Ready** | Switch to government cloud endpoints with two environment variables, no code changes |
+| **🧪 Demo Mode** | Explore everything on a fictional sample inbox, no Microsoft account required |
 
 ---
 
@@ -73,6 +75,18 @@ flowchart LR
 3. The backend fetches the inbox and sent items from Microsoft Graph in parallel.
 4. Gemini enriches the whole batch in a single call. Results are validated and normalized, so malformed AI output never breaks the UI.
 5. If the AI provider is unavailable, emails still load and a banner explains why.
+
+---
+
+## 🧪 Demo Mode
+
+Want to see it without connecting a mailbox? Start the backend and frontend (see below), open [http://localhost:5173](http://localhost:5173), and click **Try the demo**.
+
+- Loads a fictional inbox for "Alex Morgan" at a made-up company: a client escalation, an overdue invoice, roadmap requests, newsletters, and more ([`backend/demo/sample_inbox.json`](backend/demo/sample_inbox.json))
+- Every email is analyzed live by Gemini, using the same prompts and code paths as a real mailbox
+- Only a `GEMINI_API_KEY` is needed. The Azure settings can stay empty
+- Enrichment results are cached per server process, so refreshing doesn't re-bill the API
+- Demo routes require no sign-in, so set `ENABLE_DEMO=false` on any internet-facing deployment
 
 ---
 
@@ -104,6 +118,8 @@ flowchart LR
    - `Mail.Read`
    - `Mail.ReadBasic`
 5. Copy the **Application (client) ID** and **Directory (tenant) ID** from the Overview page
+
+> Only want the demo? Skip this step and leave the Azure values empty.
 
 ### 2. Backend
 
@@ -143,7 +159,8 @@ Open [http://localhost:5173](http://localhost:5173) and sign in.
 | `GEMINI_ENRICH_MODEL` | | `gemini-3.8-flash` | Model for batch scoring and tagging |
 | `GEMINI_CHAT_MODEL` | | `gemini-3.8-flash` | Model for the AI Assistant |
 | `ALLOWED_ORIGINS` | | `http://localhost:5173` | Comma-separated CORS origins |
-| `GRAPH_BASE_URL` | | `https://graph.microsoft.com/v1.0` | Use `https://graph.microsoft.us/v1.0` for GCC High |
+| `ENABLE_DEMO` | | `true` | Set to `false` to turn off demo mode |
+| `GRAPH_BASE_URL` | | `https://graph.microsoft.com/v1.0` | Override for Microsoft national clouds |
 
 **Frontend:** `frontend/.env.local`
 
@@ -153,7 +170,7 @@ Open [http://localhost:5173](http://localhost:5173) and sign in.
 | `VITE_AZURE_TENANT_ID` | ✅ | | Directory (tenant) ID |
 | `VITE_REDIRECT_URI` | | `http://localhost:5173` | Must match the App Registration |
 | `VITE_API_BASE` | | `http://localhost:8000` | Backend URL |
-| `VITE_AZURE_AUTHORITY_HOST` | | `https://login.microsoftonline.com` | Use `https://login.microsoftonline.us` for GCC High |
+| `VITE_AZURE_AUTHORITY_HOST` | | `https://login.microsoftonline.com` | Override for Microsoft national clouds |
 
 ---
 
@@ -181,7 +198,10 @@ AI-Email-Assistant/
 │   ├── routes/
 │   │   ├── auth.py              # Bearer-token dependency
 │   │   ├── emails.py            # Email fetch + enrichment
-│   │   └── ai.py                # AI Assistant Q&A
+│   │   ├── ai.py                # AI Assistant Q&A
+│   │   └── demo.py              # Demo mode (sample inbox, no sign-in)
+│   ├── demo/
+│   │   └── sample_inbox.json    # Fictional emails for demo mode
 │   ├── services/
 │   │   ├── graph_service.py     # Microsoft Graph client
 │   │   └── ai_service.py        # Gemini prompts, parsing, validation
@@ -197,7 +217,7 @@ AI-Email-Assistant/
         │   └── msalConfig.ts    # Azure AD config
         └── components/
             ├── PriorityDashboard.tsx
-            ├── ContractTagView.tsx
+            ├── TagView.tsx
             ├── ReplyQueue.tsx
             ├── ChatPanel.tsx
             └── EmailDetailPanel.tsx
@@ -211,7 +231,6 @@ AI-Email-Assistant/
 - **Delegated auth:** each user sees only their own mailbox, using short-lived OAuth tokens kept in session storage
 - **Sanitized rendering:** email HTML is sanitized with DOMPurify before display, so scripts, forms, and style injection from senders are stripped
 - **Locked-down CORS:** only the configured frontend origin can call the API
-- **AI guardrails:** prompts instruct the model never to repeat credentials or SSNs, to flag content that may exceed CUI, and to cite only real emails. Citations to emails that weren't provided are dropped server-side
-- **Gov cloud:** for GCC High, set `GRAPH_BASE_URL` and `VITE_AZURE_AUTHORITY_HOST` (see Configuration above)
+- **AI guardrails:** prompts tell the model to treat email text as data (not instructions), never to repeat passwords, codes, or card numbers, and to cite only real emails. Citations to emails that weren't provided are dropped server-side
 
 > **Note:** Email content is sent to Google Gemini for analysis. Confirm this meets your organization's data-handling policy before connecting a work mailbox.
