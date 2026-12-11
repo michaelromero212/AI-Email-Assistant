@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { API_BASE } from "../lib/msalConfig";
+import { apiFetch, GetToken } from "../lib/api";
 
 interface EmailMeta {
   id: string;
@@ -139,10 +139,10 @@ const AssistantMessage = ({
 };
 
 interface Props {
-  accessToken: string | null;
+  getToken: GetToken;
 }
 
-export const ChatPanel = ({ accessToken }: Props) => {
+export const ChatPanel = ({ getToken }: Props) => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -154,24 +154,21 @@ export const ChatPanel = ({ accessToken }: Props) => {
 
   const sendQuery = async (queryText?: string) => {
     const text = queryText ?? input;
-    if (!text.trim() || !accessToken) return;
+    if (!text.trim() || loading) return;
 
     setMessages((prev) => [...prev, { role: "user", content: text }]);
     setInput("");
     setLoading(true);
 
     try {
-      const res = await fetch(`${API_BASE}/api/ai/query`, {
+      const data = await apiFetch<{
+        response: AIResponse;
+        email_map: Record<string, EmailMeta>;
+        emails_analyzed: number;
+      }>("/api/ai/query", getToken, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${accessToken}`,
-        },
         body: JSON.stringify({ query: text, top: 20 }),
       });
-
-      if (!res.ok) throw new Error("Request failed");
-      const data = await res.json();
 
       setMessages((prev) => [
         ...prev,
@@ -182,12 +179,13 @@ export const ChatPanel = ({ accessToken }: Props) => {
           emailsAnalyzed: data.emails_analyzed,
         },
       ]);
-    } catch {
+    } catch (err) {
+      const reason = err instanceof Error ? err.message : "Unknown error";
       setMessages((prev) => [
         ...prev,
         {
           role: "assistant",
-          content: "Something went wrong. Please check your connection and try again.",
+          content: `Something went wrong: ${reason}`,
         },
       ]);
     } finally {
@@ -261,6 +259,7 @@ export const ChatPanel = ({ accessToken }: Props) => {
         <input
           className="flex-1 border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
           placeholder="Ask about your emails..."
+          maxLength={2000}
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && sendQuery()}

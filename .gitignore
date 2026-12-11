@@ -2,8 +2,10 @@
 .env
 .env.local
 .env.*
+!.env.example
 
 # Python
+.pytest_cache/
 __pycache__/
 *.py[cod]
 *$py.class
@@ -30,3 +32,8 @@ Thumbs.db
 .vscode/
 *.swp
 *.swo
+
+# Logs
+*.log
+*_logs.txt
+logs/

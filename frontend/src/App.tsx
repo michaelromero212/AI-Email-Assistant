@@ -22,9 +22,9 @@ const TABS: { id: Tab; label: string; icon: string }[] = [
 ];
 
 const MainApp = () => {
-  const { user, accessToken, login, logout, loading: authLoading, isAuthenticated } = useAuth();
-  const { emails, loading: emailsLoading, error, enrichedAt, fetchEnrichedEmails } =
-    useEnrichedEmails(accessToken);
+  const { user, getToken, login, logout, loading: authLoading, authError, isAuthenticated } = useAuth();
+  const { emails, loading: emailsLoading, error, aiWarning, enrichedAt, fetchEnrichedEmails } =
+    useEnrichedEmails(getToken);
   const [activeTab, setActiveTab] = useState<Tab>("priority");
   const [selectedEmailId, setSelectedEmailId] = useState<string | null>(null);
 
@@ -51,7 +51,7 @@ const MainApp = () => {
           </div>
 
           <h1 className="text-2xl font-bold text-slate-900 mb-1">
-            Outlook-AI-Email-Assistant-Tool-DoD
+            AI-Email-Assistant
           </h1>
           <p className="text-slate-500 text-sm mb-6">
             AI-powered email analysis for government contractors
@@ -91,6 +91,10 @@ const MainApp = () => {
               </>
             )}
           </button>
+
+          {authError && (
+            <p className="mt-4 text-xs text-red-600">{authError}</p>
+          )}
         </div>
       </div>
     );
@@ -105,7 +109,7 @@ const MainApp = () => {
             ✉
           </div>
           <div>
-            <span className="font-bold text-sm tracking-tight">Outlook-AI-Email-Assistant-Tool-DoD</span>
+            <span className="font-bold text-sm tracking-tight">AI-Email-Assistant</span>
             {enrichedAt && (
               <span className="ml-2 text-xs text-slate-400">
                 · Updated {new Date(enrichedAt).toLocaleTimeString()}
@@ -148,6 +152,11 @@ const MainApp = () => {
       {error && (
         <div className="bg-red-50 border-b border-red-200 px-6 py-2 text-sm text-red-700 flex items-center gap-2">
           ⚠️ {error}
+        </div>
+      )}
+      {aiWarning && !error && (
+        <div className="bg-amber-50 border-b border-amber-200 px-6 py-2 text-sm text-amber-800 flex items-center gap-2">
+          🤖 AI analysis is unavailable, so emails are shown without scores: {aiWarning}
         </div>
       )}
 
@@ -248,7 +257,7 @@ const MainApp = () => {
                     />
                   )}
                   {activeTab === "chat" && (
-                    <ChatPanel accessToken={accessToken} />
+                    <ChatPanel getToken={getToken} />
                   )}
                 </>
               )}

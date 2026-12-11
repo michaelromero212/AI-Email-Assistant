@@ -1,10 +1,11 @@
-from pydantic import BaseModel
 from typing import List, Optional
+
+from pydantic import BaseModel, Field
 
 
 class AIQueryRequest(BaseModel):
-    query: str
-    top: int = 20
+    query: str = Field(min_length=1, max_length=2000)
+    top: int = Field(default=20, ge=1, le=50)
 
 
 class EnrichedEmail(BaseModel):
@@ -20,10 +21,10 @@ class EnrichedEmail(BaseModel):
     # Enrichment fields
     priority_score: Optional[int] = None         # 1–10
     priority_reason: Optional[str] = None
-    contract_tags: Optional[List[str]] = []
-    project_tags: Optional[List[str]] = []
-    needs_reply: Optional[bool] = False
-    reply_urgency: Optional[str] = "low"         # low | medium | high | critical
+    contract_tags: List[str] = []
+    project_tags: List[str] = []
+    needs_reply: bool = False
+    reply_urgency: str = "low"                   # low | medium | high | critical
     sender_role: Optional[str] = None            # e.g. "Contracting Officer"
     detected_deadline: Optional[str] = None      # ISO date string if found
 

@@ -7,8 +7,10 @@ interface Props {
   selectedEmailId: string | null;
 }
 
+type Tier = "critical" | "high" | "medium" | "low";
+
 const SCORE_CONFIG: Record<
-  string,
+  Tier,
   { label: string; bar: string; badge: string; text: string }
 > = {
   critical: {
@@ -37,7 +39,7 @@ const SCORE_CONFIG: Record<
   },
 };
 
-function scoreToTier(score: number): keyof typeof SCORE_CONFIG {
+function scoreToTier(score: number): Tier {
   if (score >= 9) return "critical";
   if (score >= 7) return "high";
   if (score >= 4) return "medium";
@@ -66,7 +68,7 @@ export const PriorityDashboard = ({
   );
 
   const tierCounts = useMemo(() => {
-    const counts = { critical: 0, high: 0, medium: 0, low: 0 };
+    const counts: Record<Tier, number> = { critical: 0, high: 0, medium: 0, low: 0 };
     emails.forEach((e) => {
       counts[scoreToTier(e.priority_score)]++;
     });

@@ -1,5 +1,5 @@
 import { useState, useCallback } from "react";
-import { API_BASE } from "../lib/msalConfig";
+import { apiFetch, GetToken } from "../lib/api";
 
 export interface EnrichedEmail {
   id: string;
@@ -26,38 +26,37 @@ export interface EnrichedEmail {
   hours_since_received: number;
 }
 
-export const useEnrichedEmails = (accessToken: string | null) => {
+interface EnrichedResponse {
+  emails: EnrichedEmail[];
+  count: number;
+  enriched_at: string;
+  ai_warning: string | null;
+}
+
+export const useEnrichedEmails = (getToken: GetToken) => {
   const [emails, setEmails] = useState<EnrichedEmail[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [aiWarning, setAiWarning] = useState<string | null>(null);
   const [enrichedAt, setEnrichedAt] = useState<string | null>(null);
 
   const fetchEnrichedEmails = useCallback(
     async (top: number = 20) => {
-      if (!accessToken) return;
       setLoading(true);
       setError(null);
-
       try {
-        const res = await fetch(
-          `${API_BASE}/api/emails/enriched?top=${top}`,
-          {
-            headers: { Authorization: `Bearer ${accessToken}` },
-          }
-        );
-
-        if (!res.ok) throw new Error(`API error: ${res.statusText}`);
-        const data = await res.json();
+        const data = await apiFetch<EnrichedResponse>(`/api/emails/enriched?top=${top}`, getToken);
         setEmails(data.emails);
         setEnrichedAt(data.enriched_at);
-      } catch (err: any) {
-        setError(err.message);
+        setAiWarning(data.ai_warning ?? null);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : String(err));
       } finally {
         setLoading(false);
       }
     },
-    [accessToken]
+    [getToken]
   );
 
-  return { emails, loading, error, enrichedAt, fetchEnrichedEmails };
+  return { emails, loading, error, aiWarning, enrichedAt, fetchEnrichedEmails };
 };
